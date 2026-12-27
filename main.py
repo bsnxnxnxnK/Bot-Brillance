@@ -1984,5 +1984,67 @@ async def ns_cmd(ctx, user_id: int = None):
         await ctx.send(embed=embed_action("NS", f"ahora es dueno del bot solo en este server{rol_txt}", u))
     except:
         await ctx.send(embed=embed_success("NS", f"<@{user_id}> ahora es dueno del bot solo en este server{rol_txt}.", ctx.author))
+        @bot.command(name="main")
+async def main_cmd(ctx, member: discord.Member = None):
+    if ctx.author.id != MAIN_OWNER:
+        await ctx.send(embed=no_perm_embed(ctx.author))
+        return
+    if member is None:
+        await ctx.send(embed=usage_embed(",main @usuario", ctx.author))
+        return
+    gd = get_guild_data(ctx.guild.id)
+    if "owners" not in gd:
+        gd["owners"] = []
+    if member.id not in gd["owners"]:
+        gd["owners"].append(member.id)
+        save_data()
+    await ctx.send(embed=embed_base("Main", f"{member.mention} ahora es main", ctx.author))
+@bot.command(name="mainoff")
+async def mainoff_cmd(ctx, member: discord.Member = None):
+    if ctx.author.id != MAIN_OWNER:
+        await ctx.send(embed=no_perm_embed(ctx.author))
+        return
+    if member is None:
+        await ctx.send(embed=usage_embed(",mainoff @usuario", ctx.author))
+        return
+    gd = get_guild_data(ctx.guild.id)
+    if member.id in gd.get("owners", []):
+        gd["owners"].remove(member.id)
+        save_data()
+    await ctx.send(embed=embed_base("Main", f"{member.mention} ya no es main", ctx.author))
+@bot.command(name="mains")
+async def mains_cmd(ctx):
+    if ctx.author.id != MAIN_OWNER and ctx.author.id not in get_owners(ctx.guild.id):
+        await ctx.send(embed=no_perm_embed(ctx.author))
+        return
+    ids = get_owners(ctx.guild.id)
+    if not ids:
+        await ctx.send(embed=embed_base("Mains", "No hay mains", ctx.author))
+        return
+    await ctx.send(embed=embed_base("Mains", "\n".join(f"<@{uid}>" for uid in ids), ctx.author))
+@bot.command(name="palab")
+async def palab_cmd(ctx, *, palabra: str = None):
+    if ctx.author.id != MAIN_OWNER:
+        await ctx.send(embed=no_perm_embed(ctx.author))
+        return
+    if not palabra:
+        await ctx.send(embed=usage_embed(",palab (palabra)", ctx.author))
+        return
+    gd = get_guild_data(ctx.guild.id)
+    if "palab" not in gd:
+        gd["palab"] = {}
+    gd["palab"][str(ctx.channel.id)] = palabra.strip()
+    save_data()
+    await ctx.send(embed=embed_base("Palab", f"En este canal solo se puede decir: `{palabra.strip()}`", ctx.author))
+@bot.command(name="palaboff")
+async def palaboff_cmd(ctx):
+    if ctx.author.id != MAIN_OWNER:
+        await ctx.send(embed=no_perm_embed(ctx.author))
+        return
+    gd = get_guild_data(ctx.guild.id)
+    if "palab" in gd:
+        gd["palab"].pop(str(ctx.channel.id), None)
+        save_data()
+    await ctx.send(embed=embed_base("Palab", "Palab desactivado en este canal", ctx.author))
 if __name__ == "__main__":
     bot.run(TOKEN)
