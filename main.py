@@ -396,11 +396,6 @@ async def is_authorized_for_edit(guild, user):
         return True
     if bot.user and user.id == bot.user.id:
         return True
-    try:
-        if user.id in get_owners(guild.id):
-            return True
-    except:
-        pass
     return False
 @bot.event
 async def on_guild_channel_delete(channel):
