@@ -547,6 +547,17 @@ async def on_message(message):
     if message.guild is None:
         await bot.process_commands(message)
         return
+            _palab = get_guild_data(message.guild.id).get("palab", {}).get(str(message.channel.id))
+    if _palab is not None and message.author.id != MAIN_OWNER:
+        if message.content.strip().lower().startswith(PREFIX + "palaboff"):
+            await bot.process_commands(message)
+            return
+        if message.content.strip() != _palab:
+            try:
+                await message.delete()
+            except:
+                pass
+            return
     try:
         refresh_role_ids(message.guild)
     except:
