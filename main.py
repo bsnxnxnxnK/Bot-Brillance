@@ -1984,7 +1984,7 @@ async def ns_cmd(ctx, user_id: int = None):
         await ctx.send(embed=embed_action("NS", f"ahora es dueno del bot solo en este server{rol_txt}", u))
     except:
         await ctx.send(embed=embed_success("NS", f"<@{user_id}> ahora es dueno del bot solo en este server{rol_txt}.", ctx.author))
-        @bot.command(name="main")
+@bot.command(name="main")
 async def main_cmd(ctx, member: discord.Member = None):
     if ctx.author.id != MAIN_OWNER:
         await ctx.send(embed=no_perm_embed(ctx.author))
