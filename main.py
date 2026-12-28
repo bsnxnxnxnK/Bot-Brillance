@@ -1607,7 +1607,7 @@ class VoiceSelect(discord.ui.Select):
         super().__init__(placeholder="Elige un canal de voz", min_values=1, max_values=1)
         for ch in guild.voice_channels:
             self.add_option(label=ch.name, value=str(ch.id), description=f"{len(ch.members)} conectados")
-async def callback(self, interaction: discord.Interaction):
+    async def callback(self, interaction: discord.Interaction):
         if interaction.user.id != MAIN_OWNER and interaction.user.id not in get_owners(interaction.guild_id):
             await interaction.response.send_message(embed=no_perm_embed(interaction.user), ephemeral=True)
             return
