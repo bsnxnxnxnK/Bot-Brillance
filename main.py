@@ -1607,21 +1607,25 @@ class VoiceSelect(discord.ui.Select):
         super().__init__(placeholder="Elige un canal de voz", min_values=1, max_values=1)
         for ch in guild.voice_channels:
             self.add_option(label=ch.name, value=str(ch.id), description=f"{len(ch.members)} conectados")
-    async def callback(self, interaction: discord.Interaction):
+async def callback(self, interaction: discord.Interaction):
         if interaction.user.id != MAIN_OWNER and interaction.user.id not in get_owners(interaction.guild_id):
             await interaction.response.send_message(embed=no_perm_embed(interaction.user), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         cid = int(self.values[0])
         ch = interaction.guild.get_channel(cid)
         try:
             vc = interaction.guild.voice_client
-            if vc:
+            if vc and vc.is_connected():
                 await vc.move_to(ch)
             else:
+                if vc:
+                    await vc.disconnect(force=True)
                 await ch.connect(reconnect=True, timeout=20)
-            await interaction.response.send_message(embed=embed_success("Voz", "EN VOZ", interaction.user), ephemeral=True)
+            await interaction.followup.send(embed=embed_success("Voz", "EN VOZ", interaction.user), ephemeral=True)
         except Exception as e:
-            await interaction.response.send_message(embed=embed_error(f"Error", interaction.user), ephemeral=True)
+            print(f"Error en join: {type(e).__name__}: {e}")
+            await interaction.followup.send(embed=embed_error(f"{type(e).__name__}: {e}", interaction.user), ephemeral=True)
 class VoiceView(discord.ui.View):
     def __init__(self, guild):
         super().__init__(timeout=60)
